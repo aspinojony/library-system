@@ -9,9 +9,16 @@ setup_check.py - 一键环境自检 + 数据库初始化
   4. book 库是否存在、12 张表是否齐全
   5. 缺啥提示装啥、缺表自动调 generate_data.py 建
 """
+import os
 import sys
 import subprocess
 import importlib
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 REQUIRED_PACKAGES = {
     'PyQt5': 'PyQt5==5.15.10',
@@ -21,6 +28,7 @@ REQUIRED_PACKAGES = {
     'redis': 'redis==5.0.7',
     'apscheduler': 'APScheduler==3.10.4',
     'dateutil': 'python-dateutil==2.9.0.post0',
+    'dotenv': 'python-dotenv==1.0.1',
 }
 
 REQUIRED_TABLES = [
@@ -74,12 +82,17 @@ def check_mysql_and_tables():
         return False
 
     try:
-        conn = pymysql.connect(host='127.0.0.1', port=3306, user='root',
-                               password='123456', charset='utf8mb4')
+        conn = pymysql.connect(
+            host=os.environ.get('MYSQL_HOST', '127.0.0.1'),
+            port=int(os.environ.get('MYSQL_PORT', '3306')),
+            user=os.environ.get('MYSQL_USER', 'root'),
+            password=os.environ.get('MYSQL_ROOT_PASSWORD', '123456'),
+            charset='utf8mb4',
+        )
     except Exception as e:
         print(f'   [失败] 连不上 MySQL: {e}')
-        print('   请确认：MySQL 服务已启动 / 账号 root / 密码 123456 / 端口 3306')
-        print('   密码不同请改 util/dbutil.py 和 generate_data.py')
+        print('   请确认：MySQL 服务已启动 / 账号密码与 .env 一致 / 端口未冲突')
+        print('   推荐用 docker compose up -d 启动')
         return False
     print('   [OK]  连接成功')
 
@@ -87,12 +100,13 @@ def check_mysql_and_tables():
     cur = conn.cursor()
     cur.execute('show databases')
     dbs = {row[0] for row in cur.fetchall()}
-    if 'book' not in dbs:
-        print('   book 库不存在')
+    db_name = os.environ.get('MYSQL_DATABASE', 'book')
+    if db_name not in dbs:
+        print(f'   {db_name} 库不存在')
         cur.close()
         conn.close()
         return _init_db()
-    conn.select_db('book')
+    conn.select_db(db_name)
     cur.execute('show tables')
     existing = {row[0] for row in cur.fetchall()}
     missing = [t for t in REQUIRED_TABLES if t not in existing]

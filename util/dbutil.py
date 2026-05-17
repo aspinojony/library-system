@@ -4,13 +4,19 @@
 说明：全部 SQL 使用占位符 %s，杜绝字符串拼接以防 SQL 注入。
 """
 
+import os
 import pymysql
 
 
 class DBHelp:
     instance = None
 
-    def __init__(self, host='127.0.0.1', port=3306, user='root', pwd='123456', db='book', charset='utf8mb4'):
+    def __init__(self, host=None, port=None, user=None, pwd=None, db=None, charset='utf8mb4'):
+        host = host or os.environ.get('MYSQL_HOST', '127.0.0.1')
+        port = int(port or os.environ.get('MYSQL_PORT', '3306'))
+        user = user or os.environ.get('MYSQL_USER', 'root')
+        pwd = pwd if pwd is not None else os.environ.get('MYSQL_ROOT_PASSWORD', '123456')
+        db = db or os.environ.get('MYSQL_DATABASE', 'book')
         self._conn = pymysql.connect(host=host, port=port, user=user, passwd=pwd, db=db, charset=charset)
         self._cur = self._conn.cursor()
 

@@ -35,7 +35,40 @@
 
 ## 快速开始
 
-### 1. 安装 Python 依赖
+> **推荐路径**：Docker 跑 MySQL + Redis，主机跑 PyQt5 GUI。新电脑 clone 完成后约 5 分钟跑起来。
+
+### 路径 A：Docker Compose（推荐）
+
+适用：本机有 Docker Desktop。
+
+```bash
+git clone https://github.com/aspinojony/library-system.git
+cd library-system
+
+cp .env.example .env             # 1. 复制配置模板（默认值通常够用，要改密码就改 .env）
+docker compose up -d             # 2. 启动 MySQL + Redis 容器
+
+python -m venv venv              # 3. 建 Python 虚拟环境
+source venv/bin/activate         #    Windows: venv\Scripts\activate
+pip install -r requirements.txt  # 4. 装 Python 依赖
+
+python generate_data.py          # 5. 建表 + 示例数据（提示时输入 1）
+python main.py                   # 6. 启动 GUI
+```
+
+容器日常管理：
+
+```bash
+docker compose logs -f mysql     # 看 MySQL 日志
+docker compose down              # 停止（数据保留在 volume）
+docker compose down -v           # 停止并清空所有数据
+```
+
+### 路径 B：本机直接装 MySQL（无 Docker 环境）
+
+适用：不想装 Docker、或部署到生产服务器。
+
+#### 1. 安装 Python 依赖
 
 ```bash
 python -m venv venv
@@ -46,11 +79,11 @@ pip install -r requirements.txt
 
 > **Python 3.13/3.14 注意**：`requirements.txt` 把 `PyQt5-sip` 钉在了 12.13.0，但该版本没有 cp313/cp314 wheel。在 3.13+ 上请改用：
 > ```bash
-> pip install PyQt5==5.15.10 PyMySQL==1.1.1 requests==2.32.3 beautifulsoup4==4.12.3 redis==5.0.7 APScheduler==3.10.4 python-dateutil==2.9.0.post0
+> pip install PyQt5==5.15.10 PyMySQL==1.1.1 requests==2.32.3 beautifulsoup4==4.12.3 redis==5.0.7 APScheduler==3.10.4 python-dateutil==2.9.0.post0 python-dotenv==1.0.1
 > ```
 > （让 pip 自动选 PyQt5-sip 12.18.0 这个有 cp314 wheel 的版本）
 
-### 2. 准备 MySQL
+#### 2. 准备 MySQL
 
 启动本机 MySQL，默认配置：
 
@@ -61,9 +94,9 @@ pip install -r requirements.txt
 | user | root |
 | password | 123456 |
 
-密码不一致请改 [`generate_data.py`](generate_data.py) 顶部 + [`util/dbutil.py`](util/dbutil.py) 的 `DBHelp.__init__` 默认参数。
+密码不一致请复制 `.env.example` 为 `.env`，修改其中的 `MYSQL_ROOT_PASSWORD`。代码会自动读 `.env`，不用改源文件。
 
-### 3. 初始化数据库
+#### 3. 初始化数据库
 
 ```bash
 python generate_data.py
@@ -77,7 +110,7 @@ python generate_data.py
 - 2 间阅览室共 64 个座位
 - 20 本示例图书 + 20 条豆瓣推荐占位数据
 
-### 4. （可选）启动 Redis
+#### 4. （可选）启动 Redis
 
 ```bash
 redis-server
@@ -85,7 +118,7 @@ redis-server
 
 不启动也能跑，预约座位会用进程内锁，单进程下仍并发安全。
 
-### 5. 启动主程序
+#### 5. 启动主程序
 
 ```bash
 python main.py
@@ -94,6 +127,32 @@ python main.py
 用上面的账号登录即可。
 
 > 一键自检脚本：[`setup_check.py`](setup_check.py) 会按顺序检查 Python 版本、依赖、MySQL、表完整性，并能自动初始化数据库。
+
+---
+
+## 配置说明
+
+所有连接参数走环境变量（也支持 `.env` 文件，被 [`python-dotenv`](https://github.com/theskumar/python-dotenv) 自动加载）。优先级：
+
+```
+实际环境变量  >  .env 文件  >  代码里的默认值
+```
+
+`.env.example` 列出了所有可配项，主要包括：
+
+| 变量 | 默认 | 说明 |
+|---|---|---|
+| `MYSQL_HOST` | `127.0.0.1` | MySQL 主机 |
+| `MYSQL_PORT` | `3306` | MySQL 端口 |
+| `MYSQL_USER` | `root` | MySQL 用户名 |
+| `MYSQL_ROOT_PASSWORD` | `123456` | MySQL 密码 |
+| `MYSQL_DATABASE` | `book` | 数据库名 |
+| `REDIS_HOST` | `127.0.0.1` | Redis 主机 |
+| `REDIS_PORT` | `6379` | Redis 端口 |
+| `REDIS_DB` | `0` | Redis db index |
+| `LOG_LEVEL` | `INFO` | 日志级别（`DEBUG` / `INFO` / `WARNING`） |
+
+`.env` 已在 `.gitignore` 中，不会被提交。
 
 ---
 

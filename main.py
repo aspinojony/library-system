@@ -1,19 +1,28 @@
 from view.login_window import LoginWindow
 from PyQt5.QtWidgets import QApplication
 import logging
+import os
 import sys
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 from util.scheduler_service import start_scheduler, shutdown_scheduler
 
 '''
-- 确保本机启动了 MySQL 服务
-- 如需 Redis 分布式锁，本机启动 Redis 服务（127.0.0.1:6379），不启动会自动降级到本地锁
-- 修改 generate_data.py 中的密码并先运行一次
-- 运行 main.py
+快速开始（推荐 Docker 部署）：
+    docker compose up -d              # 启动 MySQL + Redis
+    cp .env.example .env              # 配置连接参数（默认值通常够用）
+    python generate_data.py           # 提示时输入 1，建库 + 写入示例数据
+    python main.py                    # 启动主程序
 '''
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO,
+    log_level = os.environ.get('LOG_LEVEL', 'INFO').upper()
+    logging.basicConfig(level=getattr(logging, log_level, logging.INFO),
                         format='%(asctime)s [%(levelname)s] %(name)s: %(message)s')
     app = QApplication(sys.argv)
 

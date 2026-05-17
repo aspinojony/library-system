@@ -5,15 +5,22 @@ seed_books.py - 给 book 表补 20 本示例图书
 用法：python seed_books.py
 """
 import datetime
+import os
 import uuid
 import pymysql
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
-HOST = '127.0.0.1'
-PORT = 3306
-USER = 'root'
-PASSWORD = '123456'
-DB = 'book'
+
+HOST = os.environ.get('MYSQL_HOST', '127.0.0.1')
+PORT = int(os.environ.get('MYSQL_PORT', '3306'))
+USER = os.environ.get('MYSQL_USER', 'root')
+PASSWORD = os.environ.get('MYSQL_ROOT_PASSWORD', '123456')
+DB = os.environ.get('MYSQL_DATABASE', 'book')
 
 
 def _uuid():

@@ -1,20 +1,28 @@
 """
 文件名：generate_data.py
 描述：建库建表 + 插入示例数据。
-说明：兼容旧脚本的「输入 1 插入示例数据」交互。
+说明：连接参数走环境变量（支持 .env），可被 docker-compose 注入。
 """
 
 import datetime
 import hashlib
+import os
 import uuid
 
 import pymysql
 import traceback
 
-host = '127.0.0.1'
-port = 3306
-user = 'root'
-password = '123456'
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+host = os.environ.get('MYSQL_HOST', '127.0.0.1')
+port = int(os.environ.get('MYSQL_PORT', '3306'))
+user = os.environ.get('MYSQL_USER', 'root')
+password = os.environ.get('MYSQL_ROOT_PASSWORD', '123456')
+database = os.environ.get('MYSQL_DATABASE', 'book')
 
 DDL = [
     # 原有表
@@ -174,10 +182,10 @@ def main():
         conn = pymysql.connect(host=host, port=int(port), user=user, password=password, charset='utf8mb4')
         cur = conn.cursor()
         print('create database...')
-        cur.execute('create database if not exists book default charset utf8mb4')
+        cur.execute(f'create database if not exists {database} default charset utf8mb4')
         print('database created done.')
         print('-' * 36)
-        conn.select_db('book')
+        conn.select_db(database)
 
         for ddl in DDL:
             cur.execute(ddl)

@@ -153,3 +153,6 @@ setup_check_local.py
 # Deprecated / dangerous scripts not for public repo
 delet.py
 test1.py
+
+# Local config secrets
+.env
