@@ -1,5 +1,10 @@
 # 图书与座位管理系统
 
+<p align="center">
+  <img src="assets/showcase/overview.svg" alt="Project Overview" width="100%" />
+</p>
+
+
 基于 PyQt5 的桌面端图书馆综合管理系统。整合**图书借阅** + **阅览室座位预约** + **信用积分黑名单**三大业务，配套后台违约自动检测与处理。
 
 > 面向求职展示：这是一个包含 **MySQL 数据建模、Redis 分布式锁、后台定时任务、角色权限、复杂业务状态机** 的完整课程/工程实践项目，不只是简单 GUI Demo。
